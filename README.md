@@ -1,39 +1,30 @@
 # Webhook Contract Lint
 
+Lint webhook contracts for idempotency, signatures, and retry semantics.
+
 ![Webhook Contract Lint cover](assets/readme-cover.svg)
 
-Lint webhook contracts for idempotency, signatures, and retry semantics. The repository is intentionally plain: a small command, a visible rule surface, and enough examples to make the behavior inspectable.
+## How the check reads
 
-## Webhook Contract Lint catches
+![Workflow diagram](assets/readme-diagram.svg)
 
-- `missing-signature` (high): webhook signature is missing. Fix: Require HMAC or equivalent request signing..
-- `missing-idempotency` (medium): idempotency key is missing. Fix: Declare event ID and deduplication window..
-- `unbounded-retry` (low): retry behavior is unbounded. Fix: Set retry count, schedule, and dead-letter behavior..
+## Where it helps
 
-## A normal pass
+- Targets webhook contracts instead of broad linting.
+- Accepts plain text and returns terminal findings, optional json.
+- Keeps each rule visible so the project can be tuned without hunting through prose.
+
+## Rule ledger
+
+- `missing-signature` - webhook signature is missing (high); Require HMAC or equivalent request signing..
+- `missing-idempotency` - idempotency key is missing (medium); Declare event ID and deduplication window..
+- `unbounded-retry` - retry behavior is unbounded (low); Set retry count, schedule, and dead-letter behavior..
+
+## One-pass run
 
 ```bash
 git clone https://github.com/mertefekurt/webhook-contract-lint.git
 cd webhook-contract-lint
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -e ".[dev]"
 webhook-contract-lint examples/sample.txt
-webhook-contract-lint examples/sample.txt --json
-```
-
-The input can be text, JSON, JSONL, or CSV. Use `--json` when another script needs the result instead of a Markdown report.
-
-## A deliberately bad line
-
-```text
-
-```
-
-## Maintainer loop
-
-```bash
-ruff check .
-pytest
-python -m webhook_contract_lint --help
 ```
