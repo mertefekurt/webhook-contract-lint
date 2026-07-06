@@ -1,71 +1,50 @@
-# webhook-contract-lint
+<p align="center">
+  <img src="assets/readme-cover.svg" alt="Webhook Contract Lint cover" width="100%" />
+</p>
 
-`webhook-contract-lint` is a small local CLI that lint webhook contracts for idempotency, signatures, and retry semantics.
+# Webhook Contract Lint
 
-## Why it is useful
+![stack](https://img.shields.io/badge/stack-Python-2563eb?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-16a34a?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-dc2626?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-7c3aed?style=flat-square)
 
-Webhook integrations break when contracts omit delivery semantics. This CLI checks webhook docs and specs for production-grade guarantees.
+Lint webhook contracts for idempotency, signatures, and retry semantics.
 
-## Key features
+## Why it exists
 
-- reads text, JSON, JSONL, or CSV inputs
-- returns Markdown or JSON reports
-- supports severity-based CI exit codes
-- keeps all checks deterministic and offline
-- includes focused rules for this project:
-- `missing-signature`: webhook signature is missing
-- `missing-idempotency`: idempotency key is missing
-- `unbounded-retry`: retry behavior is unbounded
+Small review tasks are easy to skip when the signal lives in notes, spreadsheets, or loosely formatted exports. `webhook-contract-lint` turns those checks into a repeatable command with plain findings and CI-friendly exit codes.
 
-## Installation
+## Quick run
 
 ```bash
 python -m pip install -e ".[dev]"
-```
-
-## Usage
-
-```bash
 webhook-contract-lint examples/sample.txt
-webhook-contract-lint examples/sample.txt --json
-webhook-contract-lint path/to/input.txt --fail-on medium --out report.md
-python -m webhook_contract_lint --help
+webhook-contract-lint examples/sample.txt --json --fail-on medium
 ```
 
-Example input:
+## Rule set
+
+| Rule | Severity | What it catches |
+| --- | --- | --- |
+| `missing-signature` | high | webhook signature is missing |
+| `missing-idempotency` | medium | idempotency key is missing |
+| `unbounded-retry` | low | retry behavior is unbounded |
+
+## Input
+
+The reader accepts plain text, JSON, JSONL, and CSV. That keeps it useful for hand-written notes, review exports, and small automation jobs.
+
+## Sample risky input
 
 ```text
-webhook invoice.created signature: none retry forever idempotency: missing
+examples/sample.txt
 ```
 
-## CLI options
-
-```text
-webhook-contract-lint INPUT [--format auto|text|jsonl|csv|json] [--json]
-             [--fail-on low|medium|high] [--out PATH]
-```
-
-`INPUT` is any webhook contract markdown or spec text. The tool exits with code `2` when findings meet the selected
-threshold, which makes it easy to use in GitHub Actions or release checks.
-
-## Workflow
-
-```mermaid
-flowchart LR
-    A[input file] --> B[format reader]
-    B --> C[project-specific rules]
-    C --> D[risk score]
-    D --> E[Markdown or JSON report]
-```
-
-## Tests
+## Development
 
 ```bash
+python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m webhook_contract_lint --help
 ```
 
-## License
-
-MIT
+`cli.py` handles arguments, `core.py` reads and evaluates records, and `rules.py` keeps the Webhook Contract Lint policy easy to review.
